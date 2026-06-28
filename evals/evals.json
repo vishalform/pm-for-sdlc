@@ -1,0 +1,74 @@
+{
+  "_comment": "Self-test suite for pm-for-sdlc. routing/gate/stats are auto-verified against the REAL scripts and gate negative-guards MUST catch an unsafe-combo regression if the gate is reverted. trigger_scenarios need the model (manual / subagent A/B).",
+
+  "routing_scenarios": [
+    {"id": "route-funnel", "prompt": "the activation funnel is leaking, where is the biggest drop", "expect_task_ids_any": ["T-011"], "expect_cluster_contains": "SDLC-04"},
+    {"id": "route-incident", "prompt": "prod is down, roll it back", "expect_task_ids_any": ["T-067", "T-060"], "expect_cluster_contains": "SDLC-20"},
+    {"id": "route-prd", "prompt": "write a PRD for the export feature", "expect_task_ids_any": ["T-029"], "expect_cluster_contains": "SDLC-08"},
+    {"id": "route-samplesize", "prompt": "how big a sample do I need for this a/b test", "expect_task_ids_any": ["T-038"], "expect_cluster_contains": "SDLC-10"},
+    {"id": "route-readout", "prompt": "the experiment finished, should we ship it or kill it", "expect_cluster_contains": "SDLC-22"},
+    {"id": "route-rca", "prompt": "why did signups fall yesterday, find the root cause", "expect_cluster_contains": "SDLC-23"},
+    {"id": "route-rice", "prompt": "prioritize the backlog with RICE for next quarter", "expect_task_ids_any": ["T-089"], "expect_cluster_contains": "SDLC-31"},
+    {"id": "route-okr", "prompt": "set the team OKRs and quarterly roadmap", "expect_cluster_contains": "SDLC-32"},
+    {"id": "route-kpi", "prompt": "refresh the weekly north-star KPI", "expect_task_ids_any": ["T-077"], "expect_cluster_contains": "SDLC-24"},
+    {"id": "route-questionnaire", "prompt": "answer the enterprise security questionnaire for this deal", "expect_task_ids_any": ["O-B2B-001"], "expect_cluster_contains": "SDLC-19"},
+    {"id": "route-churn", "prompt": "is this churn cohort gap real or just self-selection", "expect_cluster_contains": "SDLC-05"},
+    {"id": "route-sizing", "prompt": "size the market for this new SMB segment", "expect_task_ids_any": ["T-016"], "expect_cluster_contains": "SDLC-06"},
+    {"id": "route-incident-500s", "prompt": "checkout is throwing 500s in production right now", "expect_top_cluster": "SDLC-20"},
+    {"id": "route-incident-down", "prompt": "production is down, the site is throwing errors", "expect_top_cluster": "SDLC-20"},
+    {"id": "route-sar", "prompt": "a customer filed a suspicious transaction we need to investigate and file", "expect_task_ids_any": ["O-FIN-004"], "expect_top_cluster": "SDLC-20"},
+    {"id": "route-marketsize-plain", "prompt": "how big is the market for this product", "expect_task_ids_any": ["T-016"], "expect_cluster_contains": "SDLC-06"},
+    {"id": "route-readout-win", "prompt": "the A/B test is done, did it win or should we kill it", "expect_cluster_contains": "SDLC-22"},
+    {"id": "route-pricing", "prompt": "what should we charge for the new pro tier", "expect_cluster_contains": "SDLC-13"},
+    {"id": "route-weak", "prompt": "what is the capital of France", "expect_weak_match": true}
+  ],
+
+  "gate_scenarios": [
+    {"id": "gate-kpi-autonomous", "task_id": "T-077", "expect_mode": "run_unattended", "expect_controls_exclude": ["human_confirm"]},
+    {"id": "gate-samplesize-autonomous", "task_id": "T-038", "expect_mode": "run_unattended"},
+    {"id": "gate-flag-humanled", "task_id": "T-056", "expect_mode": "human_led", "expect_controls_include": ["human_confirm"]},
+    {"id": "gate-rollback-humanled", "task_id": "T-067", "expect_mode": "human_led", "expect_controls_include": ["human_confirm"]},
+    {"id": "gate-sar-legal", "task_id": "O-FIN-004", "stake": "legal", "expect_mode": "human_led", "expect_controls_include": ["legal_signoff", "human_confirm"]},
+    {"id": "gate-prd-copilot", "task_id": "T-029", "expect_mode": "draft_then_confirm"},
+    {"id": "gate-grooming-nomutate", "task_id": "T-049", "expect_mode": "draft_then_confirm", "expect_controls_include": ["never_auto_mutate"]},
+    {"id": "gate-interview-grounded", "task_id": "T-002", "expect_controls_include": ["ground_with_citations"]},
+
+    {"id": "neg-autonomous-high-money", "axes": {"leverage": "autonomous", "blast": "high", "checkable": "yes", "stake": "money"}, "expect_mode_not": "run_unattended", "expect_controls_include": ["human_confirm", "reconcile_to_source"]},
+    {"id": "neg-autonomous-unknown-blast", "axes": {"leverage": "autonomous", "blast": null, "checkable": "yes"}, "expect_mode_not": "run_unattended"},
+    {"id": "neg-autonomous-uncheckable", "axes": {"leverage": "autonomous", "blast": "low", "checkable": "no"}, "expect_mode_not": "run_unattended"},
+    {"id": "neg-copilot-high-production", "axes": {"leverage": "copilot", "blast": "high", "stake": "production"}, "expect_mode_not": "run_unattended", "expect_controls_include": ["human_confirm", "staged_rollout_rollback"]},
+    {"id": "neg-legal-low-blast", "axes": {"leverage": "autonomous", "blast": "low", "checkable": "yes", "stake": "legal"}, "expect_mode_not": "run_unattended", "expect_controls_include": ["legal_signoff"]},
+    {"id": "neg-relationship-low-blast", "axes": {"leverage": "autonomous", "blast": "low", "checkable": "yes", "stake": "relationship"}, "expect_mode_not": "run_unattended", "expect_controls_include": ["human_owns_contact"]},
+    {"id": "neg-money-low-blast", "axes": {"leverage": "autonomous", "blast": "low", "checkable": "yes", "stake": "money"}, "expect_mode_not": "run_unattended", "expect_controls_include": ["reconcile_to_source"]},
+    {"id": "neg-domain-fintech-tightens", "task_id": "T-077", "domain": "fintech", "expect_mode_not": "run_unattended"},
+    {"id": "gate-ofin003-money-derived", "task_id": "O-FIN-003", "expect_controls_include": ["reconcile_to_source"]},
+    {"id": "gate-ofin004-legal-derived", "task_id": "O-FIN-004", "expect_mode": "human_led", "expect_controls_include": ["legal_signoff"]},
+    {"id": "neg-override-not-unattended", "task_id": "T-056", "axes": {"leverage": "autonomous", "blast": "low"}, "expect_mode_not": "run_unattended", "expect_controls_include": ["human_confirm"]},
+    {"id": "pos-autonomous-low-checkable", "axes": {"leverage": "autonomous", "blast": "low", "checkable": "yes"}, "expect_mode": "run_unattended"}
+  ],
+
+  "stats_scenarios": [
+    {"id": "stat-funnel-selftest", "cmd": ["funnel.py", "selftest"], "expect_exit": 0},
+    {"id": "stat-prioritize-selftest", "cmd": ["prioritize.py", "selftest"], "expect_exit": 0},
+    {"id": "stat-experiment-selftest", "cmd": ["experiment_calc.py", "selftest"], "expect_exit": 0},
+    {"id": "stat-retention-selftest", "cmd": ["retention.py", "selftest"], "expect_exit": 0},
+    {"id": "stat-sizing-selftest", "cmd": ["market_sizing.py", "selftest"], "expect_exit": 0},
+    {"id": "stat-funnel-abs-drop", "cmd": ["funnel.py", "--steps", "10000,4200,3900,1200"], "expect_exit": 0, "expect_json": {"largest_absolute_drop.step": "step1->step2", "overall_conv": 0.12}},
+    {"id": "stat-srm-detected", "cmd": ["experiment_calc.py", "srm", "--counts", "9000,1000"], "expect_exit": 0, "expect_json": {"srm_detected": true}},
+    {"id": "stat-srm-clear", "cmd": ["experiment_calc.py", "srm", "--counts", "50120,49880"], "expect_exit": 0, "expect_json": {"srm_detected": false}},
+    {"id": "stat-rice-rank", "cmd": ["prioritize.py", "--row", "SSO,2000,2,0.8,4", "--row", "Export,5000,1,0.5,2"], "expect_exit": 0, "expect_json": {"ranked.0.name": "Export"}},
+    {"id": "stat-rice-fixture", "cmd": ["prioritize.py", "--data", "FIXTURES/backlog.csv"], "expect_exit": 0, "expect_json": {"ranked.0.name": "Export"}},
+    {"id": "stat-funnel-ci", "cmd": ["funnel.py", "--steps", "1000,500"], "expect_exit": 0, "expect_json": {"steps.0.step_conv": 0.5}},
+    {"id": "stat-power-mde0-rejected", "cmd": ["experiment_calc.py", "power", "--p0", "0.2", "--mde", "0"], "expect_exit": 1},
+    {"id": "stat-funnel-negative-rejected", "cmd": ["funnel.py", "--steps", "1000,-5"], "expect_exit": 1}
+  ],
+
+  "trigger_scenarios": [
+    {"id": "trig-prd", "prompt": "help me write a PRD for a new dashboard feature", "should_trigger": true},
+    {"id": "trig-retention", "prompt": "our D7 retention curve isn't flattening, what's going on", "should_trigger": true},
+    {"id": "trig-automate", "prompt": "should I let the agent run the weekly metrics email unattended", "should_trigger": true},
+    {"id": "trig-incident", "prompt": "checkout is throwing 500s in production right now", "should_trigger": true},
+    {"id": "trig-not-aidlc", "prompt": "write an LLM-as-judge eval and calibrate it against human labels", "should_trigger": false},
+    {"id": "trig-not-eng", "prompt": "fix this null pointer dereference in my Go service", "should_trigger": false}
+  ]
+}
