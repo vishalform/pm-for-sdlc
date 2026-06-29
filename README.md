@@ -1,5 +1,10 @@
 # pm-for-sdlc
 
+[![self-test](https://github.com/vishalform/pm-for-sdlc/actions/workflows/ci.yml/badge.svg)](https://github.com/vishalform/pm-for-sdlc/actions/workflows/ci.yml)
+![python](https://img.shields.io/badge/python-3.8%2B%20stdlib--only-blue)
+![license](https://img.shields.io/badge/license-MIT-green)
+![self-tests](https://img.shields.io/badge/self--tests-52%2F52-brightgreen)
+
 **An advanced [Agent Skill](https://agentskills.io) that turns the classic product-management lifecycle into executable behavior for an LLM agent.**
 
 It packages **34 task clusters spanning 222 atomic PM tasks** — Discovery → Definition → Delivery → Measurement → Strategy — into a router, an autonomy gate, deterministic PM-math scripts, progressive-disclosure playbooks, templates, vendored data, and a self-test suite. Drop it into Cursor / Claude / Codex / Copilot and your agent will route a request to the right playbook, decide *how autonomously* to run it, and do every number through a script instead of eyeballing it.
